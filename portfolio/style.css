@@ -1,0 +1,64 @@
+body {
+    background-image: url(neonBackground.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-color: #2d29ff;
+    font-family: Arial, Courier, sans-serif;
+}
+
+.page-title {
+    color: #e4109a;
+    background-color: #1ceaea;
+    font-size: 45px;
+    text-align: center;
+    padding: 10px;
+}
+
+.column {
+  
+    width: 31.5%;
+    display: inline-block;
+    vertical-align: top;
+}
+
+h1 {
+    color: #fe26e1;
+    background-color: #4f0889;
+    text-align: center;
+    font-size: 25px;
+    padding: 8px;
+}
+
+.box {
+    background-color: #4a4894;
+   border: 3px solid #ff5da9;
+    padding: 15px;
+}
+
+img {
+    width: 100%;
+}
+
+.border-demo {
+    background-color: #8810af;
+    border: 4px dashed #c62db9;
+    padding: 20px;
+    color: #2aedff;
+    font-weight: bold;
+}
+
+a {
+    color: #3ce5c3;
+}
+
+a:hover {
+    background-color: #d939fd;
+    color: black;
+}
+
+footer p {
+    background-color: #f2a0e5;
+    color: #1e066e;
+    text-align: center;
+    padding: 10px;
+}
