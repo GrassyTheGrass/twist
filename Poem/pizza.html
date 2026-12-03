@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>הפיצה בהכנה!</title>
+  <link rel="stylesheet" href="Style2.css">
+</head>
+<body>
+
+ 
+  <audio id="pizza-audio" src="song.mp3" autoplay loop></audio>
+
+  <div class="container">
+    <h1>הפיצה בהכנה</h1>
+    <h2>בנתיים תשיר את שיר הפיצה</h2>
+  </div>
+
+  
+  <div class="stage-wrapper">
+    <div class="pizza-orbit">
+      <div class="GIF"></div>
+    </div>
+
+    <div class="karaoke-player">
+      <div class="controls">
+        <button id="play-pause-btn">נגן / השהה שיר 🎵</button>
+      </div>
+      <div class="lyrics-viewport">
+        <div class="lyrics-track" id="lyrics-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const audio = document.getElementById("pizza-audio");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const track = document.getElementById("lyrics-track");
+
+    
+    const rawLyrics = [
+      [0.0, 3.5, "פיצה פיצה פיצה פיצה פיצה'לה", "#FFD166", "'Arial', sans-serif"],
+      [3.5, 7.2, "פיצה פיצה פיצה פיצה עם זית'לה", "#06D6A0", "'Arial', sans-serif"],
+      [7.2, 10.6, "היא כזו כזו כזו טעימה", "#FF6B6B", "'Arial', sans-serif"],
+      [10.6, 12.9, "וגם חמה מה מה מה מה", "#4ECDC4", "'Arial', sans-serif"],
+      [12.9, 14.3, "היא מגניבה!", "#FFE66D", "'Arial', sans-serif"]
+    ];
+
+   
+    const lyricsData = rawLyrics.map(([start, end, text, color, font]) => {
+      const words = text.split(/\s+/);
+      const totalChars = words.reduce((sum, w) => sum + w.length, 0);
+      const lineDuration = end - start;
+      let cursor = start;
+
+      const wordObjects = words.map((word) => {
+        const wordDuration = (word.length / totalChars) * lineDuration;
+        const obj = {
+          text: word,
+          start: cursor,
+          end: cursor + wordDuration
+        };
+        cursor += wordDuration;
+        return obj;
+      });
+
+      return { start, end, color, font, words: wordObjects };
+    });
+
+    
+    const lineElements = lyricsData.map((line) => {
+      const lineEl = document.createElement("div");
+      lineEl.className = "lyric-line";
+      lineEl.style.setProperty("--line-color", line.color);
+      lineEl.style.fontFamily = line.font;
+
+      const wordEls = line.words.map((word) => {
+        const span = document.createElement("span");
+        span.className = "lyric-word";
+        span.textContent = word.text;
+        lineEl.appendChild(span);
+        lineEl.append(" ");
+        return { el: span, ...word };
+      });
+
+      track.appendChild(lineEl);
+      return { el: lineEl, start: line.start, end: line.end, words: wordEls };
+    });
+
+    
+    document.body.addEventListener("click", () => {
+      if (audio.paused && audio.currentTime === 0) {
+        audio.play().catch(() => {});
+      }
+    }, { once: true });
+
+
+    playPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    
+    let fallbackTime = 0;
+    let lastFrameTime = performance.now();
+
+    function getCurrentTime(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      if (!audio.paused && !isNaN(audio.duration)) {
+        return audio.currentTime;
+      } else {
+        fallbackTime += dt;
+        if (fallbackTime > 14.3) fallbackTime = 0;
+        return fallbackTime;
+      }
+    }
+
+  
+    function syncKaraoke(now) {
+      const currentTime = getCurrentTime(now);
+
+      lineElements.forEach((line) => {
+        const isLineActive = currentTime >= line.start && currentTime < line.end;
+        line.el.classList.toggle("active", isLineActive);
+
+        if (isLineActive) {
+          const offset = line.el.offsetTop - 90;
+          track.style.transform = `translateY(-${offset}px)`;
+        }
+
+        line.words.forEach((word) => {
+          if (currentTime < word.start) {
+            word.el.style.setProperty("--progress", "0%");
+          } else if (currentTime >= word.end) {
+            word.el.style.setProperty("--progress", "100%");
+          } else {
+            const progress = ((currentTime - word.start) / (word.end - word.start)) * 100;
+            word.el.style.setProperty("--progress", `${progress}%`);
+          }
+        });
+      });
+
+      requestAnimationFrame(syncKaraoke);
+    }
+
+    requestAnimationFrame(syncKaraoke);
+  </script>
+
+</body>
+</html>
