@@ -1,0 +1,303 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: #fff6ea;
+  background-image:
+    linear-gradient(rgba(255, 246, 234, 0.86), rgba(255, 246, 234, 0.86)),
+    url("pizzaBG.png");
+  background-size: 400px auto;
+  background-position: center;
+  color: #222222;
+}
+
+
+.kitchen-stage {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.dancer-box {
+  background: #ffffff;
+  border: 3px solid #222222;
+  border-radius: 26px;
+  padding: 12px;
+  box-shadow: 0 8px 0 #fcbf49;
+  flex-shrink: 0;
+  animation: beatBounce 0.45s ease-in-out infinite alternate;
+}
+
+.dancer-left {
+  animation-delay: 0.225s;
+}
+
+.kitchen-stage.is-paused .dancer-box {
+  animation-play-state: paused;
+}
+
+.dance-sprite {
+  width: 130px;
+  height: 130px;
+  background-image: url("pizza.dance.sprite.png");
+  background-size: 500% 1000%;
+  background-repeat: no-repeat;
+  animation: danceLoop 2s steps(1) infinite;
+}
+
+.dancer-left .dance-sprite {
+  transform: scaleX(-1);
+}
+
+@keyframes beatBounce {
+  0% {
+    transform: translateY(16px);
+  }
+  100% {
+    transform: translateY(-22px);
+  }
+}
+
+
+@keyframes danceLoop {
+  0%   { background-position: 0% 0%; }
+  2%   { background-position: 25% 0%; }
+  4%   { background-position: 50% 0%; }
+  6%   { background-position: 75% 0%; }
+  8%   { background-position: 100% 0%; }
+  10%  { background-position: 0% 11.111%; }
+  12%  { background-position: 25% 11.111%; }
+  14%  { background-position: 50% 11.111%; }
+  16%  { background-position: 75% 11.111%; }
+  18%  { background-position: 100% 11.111%; }
+  20%  { background-position: 0% 22.222%; }
+  22%  { background-position: 25% 22.222%; }
+  24%  { background-position: 50% 22.222%; }
+  26%  { background-position: 75% 22.222%; }
+  28%  { background-position: 100% 22.222%; }
+  30%  { background-position: 0% 33.333%; }
+  32%  { background-position: 25% 33.333%; }
+  34%  { background-position: 50% 33.333%; }
+  36%  { background-position: 75% 33.333%; }
+  38%  { background-position: 100% 33.333%; }
+  40%  { background-position: 0% 44.444%; }
+  42%  { background-position: 25% 44.444%; }
+  44%  { background-position: 50% 44.444%; }
+  46%  { background-position: 75% 44.444%; }
+  48%  { background-position: 100% 44.444%; }
+  50%  { background-position: 0% 55.556%; }
+  52%  { background-position: 25% 55.556%; }
+  54%  { background-position: 50% 55.556%; }
+  56%  { background-position: 75% 55.556%; }
+  58%  { background-position: 100% 55.556%; }
+  60%  { background-position: 0% 66.667%; }
+  62%  { background-position: 25% 66.667%; }
+  64%  { background-position: 50% 66.667%; }
+  66%  { background-position: 75% 66.667%; }
+  68%  { background-position: 100% 66.667%; }
+  70%  { background-position: 0% 77.778%; }
+  72%  { background-position: 25% 77.778%; }
+  74%  { background-position: 50% 77.778%; }
+  76%  { background-position: 75% 77.778%; }
+  78%  { background-position: 100% 77.778%; }
+  80%  { background-position: 0% 88.889%; }
+  82%  { background-position: 25% 88.889%; }
+  84%  { background-position: 50% 88.889%; }
+  86%  { background-position: 75% 88.889%; }
+  88%  { background-position: 100% 88.889%; }
+  90%  { background-position: 0% 100%; }
+  92%  { background-position: 25% 100%; }
+  94%  { background-position: 50% 100%; }
+  96%  { background-position: 75% 100%; }
+  98%  { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.kitchen-screen {
+  width: 100%;
+  max-width: 540px;
+  display: grid;
+  gap: 18px;
+}
+
+
+.top-banner {
+  background: #ffffff;
+  border: 3px solid #222222;
+  border-radius: 24px;
+  padding: 16px 22px;
+  box-shadow: 0 8px 0 #fcbf49;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.slice-loader {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  background-image: url("pizzasprite.png");
+  background-size: 500px 200px;
+  animation: eatPizza 1.6s steps(1) infinite;
+}
+
+@keyframes eatPizza {
+  0%     { background-position: 0px 0px; }
+  12.5%  { background-position: -100px 0px; }
+  25%    { background-position: -200px 0px; }
+  37.5%  { background-position: -300px 0px; }
+  50%    { background-position: -400px 0px; }
+  62.5%  { background-position: 0px -100px; }
+  75%    { background-position: -100px -100px; }
+  87.5%  { background-position: -200px -100px; }
+  100%   { background-position: 0px 0px; }
+}
+
+.banner-text h1 {
+  font-size: 2rem;
+  color: #d62828;
+  margin-bottom: 4px;
+}
+
+.banner-text h2 {
+  font-size: 1.15rem;
+  color: #2b9348;
+  font-weight: bold;
+}
+
+
+.player-board {
+  background: #ffffff;
+  border: 3px solid #222222;
+  border-radius: 28px;
+  padding: 22px;
+  box-shadow: 0 12px 0 #d62828;
+  display: grid;
+  gap: 18px;
+}
+
+.board-toolbar {
+  display: flex;
+  justify-content: center;
+}
+
+button {
+  background: #fcbf49;
+  color: #222222;
+  border: 3px solid #222222;
+  border-radius: 14px;
+  padding: 10px 20px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #222222;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+button:hover {
+  background: #ffd166;
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #222222;
+}
+
+
+.progress-rail {
+  width: 100%;
+  height: 12px;
+  background: #f1e6d8;
+  border: 2px solid #222222;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #d62828;
+  border-radius: 999px;
+}
+
+
+.lyrics-stage {
+  min-height: 170px;
+  background: #fff9f0;
+  border: 2px dashed #d6c5b3;
+  border-radius: 20px;
+  padding: 24px 16px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.line-row {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transform: scale(0.8) translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1.35, 0.45, 1);
+}
+
+.line-row.is-active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+.word-token {
+  font-size: 1.85rem;
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #efe5d8;
+  color: #6b5e50;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.word-token.is-sung {
+  background: #ffe8a3;
+  color: #222222;
+}
+
+.word-token.is-current {
+  background: #fcbf49;
+  color: #222222;
+  border-color: #222222;
+  transform: scale(1.1) translateY(-3px);
+}
+
+
+@media (max-width: 860px) {
+  .kitchen-stage {
+    flex-wrap: wrap;
+  }
+
+  .kitchen-screen {
+    order: -1;
+  }
+
+  .dance-sprite {
+    width: 95px;
+    height: 95px;
+  }
+}
