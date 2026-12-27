@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פתח תקווה: החזית של פלאפל התקווה</title>
+    <link rel="stylesheet" href="pt.css">
+</head>
+<body>
+    <!-- קבצי אודיו -->
+    <audio id="bgMusic" src="The Amazing Digital Circus - Your New Home.mp3" autoplay loop></audio>
+    <audio id="sfxWow" src="anime-wow-sound-effect.mp3"></audio>
+    <audio id="sfxBoom" src="vine-boom.mp3"></audio>
+    <audio id="sfxLaugh" src="baby-laughing-meme.mp3"></audio>
+
+    <!-- סרגל עליון: חזרה + Inventory -->
+    <header class="hud">
+        <a href="index.html" class="back-btn">↩ חזרה לקרקס</a>
+        <div class="inventory-bar">
+            <span class="inv-title">תיק חפצים (Inventory):</span>
+            <div id="invSlots" class="inv-slots">
+                <div class="inv-slot empty">ריק</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- שידור חי מקיין (iframe) -->
+    <iframe id="caineCam" src="caine-cam.html" class="caine-cam" title="מצלמת קיין"></iframe>
+
+    <!-- סצנת המשחק הדו-ממדית -->
+    <main class="scene" id="scene">
+        <!-- אזור הודעה קצרה -->
+        <div id="toast" class="toast">החנות סגורה בשבת! תמצא דרך לפרוץ פנימה.</div>
+
+        <!-- דמות 2D של פומני (נעה עם CSS) -->
+        <div id="pomni" class="pomni"></div>
+
+        <!-- נקודות אינטראקציה (Hotspots) -->
+        <button id="matSpot" class="hotspot mat-spot" title="שטיח כניסה">
+            <span class="spot-tag">שטיח כניסה</span>
+        </button>
+
+        <button id="elecSpot" class="hotspot elec-spot" title="ארון חשמל">
+            <span class="spot-tag">ארון חשמל 🔒</span>
+        </button>
+
+        <button id="doorSpot" class="hotspot door-spot" title="דלת המטבח">
+            <span class="spot-tag">דלת למטבח 🚪</span>
+        </button>
+    </main>
+
+    <!-- מודאל פתק לנהוראי -->
+    <div id="noteModal" class="modal hidden">
+        <div class="modal-card paper-card">
+            <h3>פתק שהושאר בארון החשמל</h3>
+            <p class="note-body">
+                <strong>נהוראי,</strong><br>
+                כשאני יוצא בשבת אני נועל את הדלת למטבח.<br>
+                אם אתה צריך להיכנס להביא עוד חריף, הקוד הוא:
+                <span class="code-highlight">6767</span><br>
+                אל תשכח לסגור אחרייך!<br>
+                <small>- בעל הבית</small>
+            </p>
+            <button id="closeNoteBtn" class="action-btn">סגור פתק</button>
+        </div>
+    </div>
+
+    <!-- מודאל קודן לדלת המטבח -->
+    <div id="keypadModal" class="modal hidden">
+        <div class="modal-card">
+            <h3>הכנס קוד לדלת המטבח</h3>
+            <input type="text" id="codeInput" maxlength="4" placeholder="____" autocomplete="off">
+            <p id="codeError" class="error-text"></p>
+            <div class="modal-actions">
+                <button id="submitCodeBtn" class="action-btn">פתח דלת</button>
+                <button id="cancelCodeBtn" class="secondary-btn">ביטול</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pomni = document.getElementById('pomni');
+        const toast = document.getElementById('toast');
+        const invSlots = document.getElementById('invSlots');
+        const caineCam = document.getElementById('caineCam');
+
+        const sfxWow = document.getElementById('sfxWow');
+        const sfxBoom = document.getElementById('sfxBoom');
+        const sfxLaugh = document.getElementById('sfxLaugh');
+
+        let pomniX = 18; // אחוזים משמאל
+        let hasKey = false;
+        let sawNote = false;
+        let keySelected = false;
+
+        function playSFX(el) {
+            try { el.currentTime = 0; el.play().catch(() => {}); } catch (e) {}
+        }
+
+        function sendToCam(img, text) {
+            if (caineCam.contentWindow) {
+                caineCam.contentWindow.postMessage({ img, text }, '*');
+            }
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('pulse');
+            setTimeout(() => toast.classList.remove('pulse'), 400);
+        }
+
+        // הזזת פומני באנימציית CSS לנקודת יעד (באחוזים משמאל)
+        function walkPomniTo(targetX, callback) {
+            const goingLeft = targetX < pomniX;
+            pomni.classList.toggle('flip-left', goingLeft);
+            pomni.classList.add('walking');
+            const dist = Math.abs(targetX - pomniX);
+            const duration = Math.max(400, dist * 18);
+
+            pomni.style.transitionDuration = duration + 'ms';
+            pomni.style.left = targetX + '%';
+            pomniX = targetX;
+
+            setTimeout(() => {
+                pomni.classList.remove('walking');
+                if (callback) callback();
+            }, duration);
+        }
+
+        function renderInventory() {
+            invSlots.innerHTML = '';
+            if (!hasKey && !sawNote) {
+                invSlots.innerHTML = '<div class="inv-slot empty">ריק</div>';
+                return;
+            }
+            if (hasKey) {
+                const slot = document.createElement('button');
+                slot.className = 'inv-slot item-btn' + (keySelected ? ' selected' : '');
+                slot.innerHTML = '<img src="key.png" alt="מפתח"> מפתח לארון חשמל';
+                slot.onclick = () => {
+                    keySelected = !keySelected;
+                    showToast(keySelected ? 'בחרת במפתח! לחץ על ארון החשמל.' : 'ביטלת בחירה.');
+                    renderInventory();
+                };
+                invSlots.appendChild(slot);
+            }
+            if (sawNote) {
+                const noteSlot = document.createElement('button');
+                noteSlot.className = 'inv-slot item-btn';
+                noteSlot.innerHTML = '📄 פתק לנהוראי (6767)';
+                noteSlot.onclick = () => {
+                    document.getElementById('noteModal').classList.remove('hidden');
+                };
+                invSlots.appendChild(noteSlot);
+            }
+        }
+
+        // 1. שטיח כניסה -> מציאת המפתח
+        document.getElementById('matSpot').addEventListener('click', () => {
+            walkPomniTo(46, () => {
+                if (!hasKey) {
+                    hasKey = true;
+                    keySelected = true;
+                    playSFX(sfxWow);
+                    renderInventory();
+                    showToast('מצאת מפתח לארון חשמל מתחת לשטיח!');
+                    sendToCam('caine.excited.png', 'הו! מפתח מתחת לשטיח! קלאסיקה!');
+                } else {
+                    showToast('אין עוד כלום מתחת לשטיח.');
+                }
+            });
+        });
+
+        // 2. ארון חשמל -> שימוש במפתח -> פתק לנהוראי
+        document.getElementById('elecSpot').addEventListener('click', () => {
+            walkPomniTo(72, () => {
+                if (!hasKey) {
+                    playSFX(sfxLaugh);
+                    showToast('ארון החשמל נעול! אולי המפתח מסתתר מתחת לשטיח?');
+                    sendToCam('caine.goofy.png', 'נעול! תסתכלי מתחת לרגליים!');
+                    return;
+                }
+                sawNote = true;
+                playSFX(sfxWow);
+                renderInventory();
+                document.getElementById('noteModal').classList.remove('hidden');
+                sendToCam('caine.thinking.png', '6767? איך נהוראי לא יכול לזכור את הקוד הזה? כנראה זה מה שקורה שנושרים מהתיכון.');
+
+            });
+        });
+
+        document.getElementById('closeNoteBtn').addEventListener('click', () => {
+            document.getElementById('noteModal').classList.add('hidden');
+            showToast('עכשיו לך לדלת המטבח והכנס את הקוד מהפתק!');
+        });
+
+        // 3. דלת המטבח -> קודן (6767)
+        document.getElementById('doorSpot').addEventListener('click', () => {
+            walkPomniTo(54, () => {
+                document.getElementById('codeError').textContent = '';
+                document.getElementById('codeInput').value = '';
+                document.getElementById('keypadModal').classList.remove('hidden');
+                document.getElementById('codeInput').focus();
+            });
+        });
+
+        document.getElementById('cancelCodeBtn').addEventListener('click', () => {
+            document.getElementById('keypadModal').classList.add('hidden');
+        });
+
+        document.getElementById('submitCodeBtn').addEventListener('click', () => {
+            const val = document.getElementById('codeInput').value.trim();
+            if (val === '6767') {
+                playSFX(sfxWow);
+                sendToCam('caine.excited.png', 'יש! פרצנו למטבח! עכשיו תכיני לי פלאפל!');
+                document.getElementById('keypadModal').classList.add('hidden');
+                showToast('הדלת נפתחה! נכנסים למטבח...');
+                setTimeout(() => {
+                    window.location.href = 'pt-kitchen.html';
+                }, 900);
+            } else {
+                playSFX(sfxBoom);
+                document.getElementById('codeError').textContent = 'קוד שגוי! בדוק את הפתק לנהוראי בארון החשמל.';
+                sendToCam('caine.fear.png', 'אוי לא! קוד שגוי!');
+            }
+        });
+    </script>
+</body>
+</html>
